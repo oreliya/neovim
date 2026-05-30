@@ -346,3 +346,11 @@ vim.keymap.set("n", "<leader>do", function() require("dap").step_over() end, { d
 vim.keymap.set("n", "<leader>di", function() require("dap").step_into() end, { desc = "DAP: Step Into" })
 vim.keymap.set("n", "<leader>dt", "<cmd>DapViewToggle<cr>", {desc = "DAP View Toggle"})
 vim.keymap.set("n", "<leader>dw", "<cmd>DapViewWatch<cr>", { desc = "Dap View Watch" })
+
+
+
+-- ====================================================
+-- Overseer.nvim
+-- ====================================================
+vim.pack.add({"https://github.com/stevearc/overseer.nvim"})
+require("overseer").setup()
