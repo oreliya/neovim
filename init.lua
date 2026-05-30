@@ -280,3 +280,69 @@ require('ufo').setup({
 })
 
 vim.o.fdo = "all"
+
+
+
+-- ---------------------------------------------------------------------- --
+-- Python DAP Configuration (Using debugpy)
+-- ---------------------------------------------------------------------- --
+vim.pack.add({
+	"https://github.com/mfussenegger/nvim-dap-python",
+	"https://github.com/mfussenegger/nvim-dap",
+	"https://github.com/thehamsta/nvim-dap-virtual-text",
+	"https://github.com/igorlfs/nvim-dap-view",
+})
+
+local dap = require("dap")
+local dap_python = require'dap-python'
+dap_python.setup("uv")
+dap_python.test_runner = 'pytest'
+
+dap.set_exception_breakpoints({"uncaught"})
+
+-- dap.listeners.after.event_initialized["dap-config"] = function()
+--   dap.set_exception_breakpoints({"Unhandled"}) -- can also add 'raised' but this would add many expections
+-- end
+--
+-- Normal mode keymaps
+vim.keymap.set('n', '<leader>dm', function() require('dap-python').test_method({ config = { justMyCode = false }}) end, { desc = "Debug Method" })
+vim.keymap.set('n', '<leader>dl', function() require('dap-python').test_class({ config = { justMyCode = false }}) end, { desc = "Debug Class" })
+
+-- Visual mode keymap to debug a selection
+vim.keymap.set('v', '<leader>ds', function() require('dap-python').debug_selection() end, { desc = "Debug Selection" })
+
+-- ---------------------------------------------------------------------- --
+-- C++ DAP Configuration (Using lldb-dap or codelldb)
+-- ---------------------------------------------------------------------- --
+dap.adapters.lldb = {
+  type = "executable",
+  command = "lldb-dap", -- Ensure lldb-dap/llvm toolchain is in your $PATH
+  name = "lldb",
+}
+
+dap.configurations.cpp = {
+  {
+    name = "DAP: Launch C++ Binary",
+    -- TODO: Change this to gdb instead
+    type = "lldb",
+    request = "launch",
+    program = function()
+      return vim.fn.input("Path to executable: ", vim.fn.getcwd() .. "/", "file")
+    end,
+    cwd = "${workspaceFolder}",
+    stopOnEntry = false,
+    args = {},
+  },
+}
+
+-- Mirror configuration profiles for standard C variants
+dap.configurations.c = dap.configurations.cpp
+
+
+-- --- Raw Debugger Controls (Pure nvim-dap Focus) ---
+vim.keymap.set("n", "<leader>db", function() require("dap").toggle_breakpoint() end, { desc = "DAP: Toggle Breakpoint" })
+vim.keymap.set("n", "<leader>dc", function() require("dap").continue() end, { desc = "DAP: Continue / Start" })
+vim.keymap.set("n", "<leader>do", function() require("dap").step_over() end, { desc = "DAP: Step Over" })
+vim.keymap.set("n", "<leader>di", function() require("dap").step_into() end, { desc = "DAP: Step Into" })
+vim.keymap.set("n", "<leader>dt", "<cmd>DapViewToggle<cr>", {desc = "DAP View Toggle"})
+vim.keymap.set("n", "<leader>dw", "<cmd>DapViewWatch<cr>", { desc = "Dap View Watch" })
